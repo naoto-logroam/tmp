@@ -1,0 +1,40 @@
+Add-Type -AssemblyName System.Windows.Forms
+
+Write-Host "キー入力を確認します。"
+Write-Host "白い小さなウィンドウを選択した状態でキーを押してください。"
+Write-Host "ESCキーで終了します。"
+Write-Host ""
+
+$form = New-Object Windows.Forms.Form
+$form.Text = "Keyboard Event Test - ESCで終了"
+$form.Width = 500
+$form.Height = 200
+$form.StartPosition = "CenterScreen"
+$form.KeyPreview = $true
+
+$label = New-Object Windows.Forms.Label
+$label.Text = "このウィンドウをクリックしてから、確認したいキーを押してください。ESCで終了。"
+$label.AutoSize = $true
+$label.Top = 50
+$label.Left = 20
+$form.Controls.Add($label)
+
+$form.Add_KeyDown({
+    param($sender, $e)
+
+    $time = Get-Date -Format "HH:mm:ss.fff"
+    Write-Host ("{0}  KeyDown  KeyCode={1}  KeyData={2}" -f $time, $e.KeyCode, $e.KeyData)
+
+    if ($e.KeyCode -eq "Escape") {
+        $form.Close()
+    }
+})
+
+$form.Add_KeyUp({
+    param($sender, $e)
+
+    $time = Get-Date -Format "HH:mm:ss.fff"
+    Write-Host ("{0}  KeyUp    KeyCode={1}  KeyData={2}" -f $time, $e.KeyCode, $e.KeyData)
+})
+
+[void]$form.ShowDialog()
